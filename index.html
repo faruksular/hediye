@@ -244,7 +244,7 @@
 
     .wa-btn.active {
       display: inline-flex;
-      animation: balloonPopCorner 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: balloonFlyPopAndSettle 5.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .wa-btn.active.pulsing {
@@ -258,38 +258,62 @@
       fill: currentColor;
     }
 
-    @keyframes balloonPopCorner {
+    @keyframes balloonFlyPopAndSettle {
       0% {
-        right: 50%;
-        bottom: 50%;
-        transform: translate(50%, 50%) scale(0.25);
+        right: 115%;
+        bottom: 72%;
+        transform: translate(50%, 50%) rotate(-14deg) scale(1.25);
         opacity: 0;
       }
-      35% {
-        right: 50%;
-        bottom: 50%;
-        transform: translate(50%, 50%) scale(1.65);
+      12% {
+        right: 68%;
+        bottom: 58%;
+        transform: translate(50%, 50%) rotate(6deg) scale(1.32);
         opacity: 1;
       }
-      55% {
-        right: 50%;
-        bottom: 50%;
-        transform: translate(50%, 50%) scale(2.35);
-        opacity: 0.92;
+      28% {
+        right: 36%;
+        bottom: 42%;
+        transform: translate(50%, 50%) rotate(-5deg) scale(1.36);
+        opacity: 1;
+      }
+      46% {
+        right: 62%;
+        bottom: 36%;
+        transform: translate(50%, 50%) rotate(5deg) scale(1.38);
+        opacity: 1;
       }
       66% {
+        right: 42%;
+        bottom: 60%;
+        transform: translate(50%, 50%) rotate(-4deg) scale(1.42);
+        opacity: 1;
+      }
+      80% {
         right: 50%;
         bottom: 50%;
-        transform: translate(50%, 50%) scale(2.7);
+        transform: translate(50%, 50%) rotate(0deg) scale(1.62);
+        opacity: 1;
+      }
+      88% {
+        right: 50%;
+        bottom: 50%;
+        transform: translate(50%, 50%) rotate(0deg) scale(2.45);
+        opacity: 0.92;
+      }
+      91% {
+        right: 50%;
+        bottom: 50%;
+        transform: translate(50%, 50%) rotate(0deg) scale(2.8);
         opacity: 0;
       }
-      67% {
+      92% {
         right: 14px;
         bottom: 14px;
         transform: translate(0, 0) scale(0.4);
         opacity: 0;
       }
-      86% {
+      97% {
         right: 14px;
         bottom: 14px;
         transform: translate(0, 0) scale(1.12);
@@ -373,6 +397,7 @@
 
     let tapCount = 0;
     let isOpening = false;
+    let pulseTimer = null;
     const requiredTaps = mesajlar.length;
 
     function showGiftBox() {
@@ -407,6 +432,7 @@
 
       video.classList.remove("hidden-video");
       loopVideo.classList.add("hidden-video");
+      clearTimeout(pulseTimer);
       sendBtn.classList.remove("active", "pulsing");
       loopVideo.pause();
 
@@ -431,15 +457,16 @@
       loopVideo.loop = true;
       loopVideo.currentTime = 0;
 
+      clearTimeout(pulseTimer);
       sendBtn.classList.remove("active", "pulsing");
       void sendBtn.offsetWidth;
       sendBtn.classList.add("active");
 
-      setTimeout(() => {
+      pulseTimer = setTimeout(() => {
         if (sendBtn.classList.contains("active")) {
           sendBtn.classList.add("pulsing");
         }
-      }, 1050);
+      }, 5800);
 
       try {
         await loopVideo.play();
