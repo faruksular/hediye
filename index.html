@@ -49,24 +49,52 @@
       align-items: center;
       justify-content: center;
       min-height: 280px;
+      position: relative;
     }
 
-    @keyframes warningPop {
+    @keyframes warningSlideCorner {
       0% {
         opacity: 0;
-        transform: scale(0.65) rotate(-6deg);
+        transform: translate(var(--enter-x, 0px), var(--enter-y, 0px)) scale(0.88) rotate(-4deg);
       }
       18% {
         opacity: 1;
-        transform: scale(1.06) rotate(3deg);
+        transform: translate(0px, 0px) scale(1.04) rotate(1deg);
       }
       82% {
         opacity: 1;
-        transform: scale(1) rotate(0deg);
+        transform: translate(0px, 0px) scale(1) rotate(0deg);
       }
       100% {
         opacity: 0;
-        transform: scale(1.16) rotate(5deg);
+        transform: translate(var(--exit-x, 0px), var(--exit-y, 0px)) scale(0.9) rotate(4deg);
+      }
+    }
+
+    @keyframes loveSparklePulse {
+      0% {
+        opacity: 0;
+        transform: translate(var(--enter-x, 0px), var(--enter-y, 0px)) scale(0.85);
+        filter: drop-shadow(0 0 0 rgba(255, 77, 141, 0));
+      }
+      22% {
+        opacity: 1;
+        transform: translate(0px, 0px) scale(1.08);
+        filter: drop-shadow(0 0 14px rgba(255, 77, 141, 0.85));
+      }
+      55% {
+        transform: translate(0px, 0px) scale(1.13);
+        filter: drop-shadow(0 0 24px rgba(255, 214, 102, 0.95));
+      }
+      82% {
+        opacity: 1;
+        transform: translate(0px, 0px) scale(1.04);
+        filter: drop-shadow(0 0 16px rgba(255, 77, 141, 0.75));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--exit-x, 0px), var(--exit-y, 0px)) scale(0.92);
+        filter: drop-shadow(0 0 0 rgba(255, 77, 141, 0));
       }
     }
 
@@ -77,7 +105,37 @@
       line-height: 1.35;
       color: #ffbe0b;
       text-shadow: 0 4px 18px rgba(255, 190, 11, 0.28);
-      animation: warningPop 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: warningSlideCorner 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 2;
+    }
+
+    .warning-text.love-effect {
+      color: #ff6b9d;
+      text-shadow: 0 0 16px rgba(255, 107, 157, 0.7), 0 0 32px rgba(255, 214, 102, 0.45);
+      animation: loveSparklePulse 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .floating-heart {
+      position: absolute;
+      font-size: 20px;
+      pointer-events: none;
+      z-index: 1;
+      animation: heartFloatOut 1.15s ease-out forwards;
+    }
+
+    @keyframes heartFloatOut {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) scale(0.4) rotate(0deg);
+      }
+      25% {
+        opacity: 1;
+        transform: translate(calc(var(--hx) * 0.35), calc(var(--hy) * 0.35)) scale(1.15) rotate(12deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--hx), var(--hy)) scale(0.75) rotate(28deg);
+      }
     }
 
     .gift-box {
@@ -293,25 +351,62 @@
     // Kendi telefon numaranızı buraya yazın (Örn: 905321234567)
     const hedefNumara = "905XXXXXXXXX";
 
-    // Hediye paketinden önce her biri 1.2 sn (1200 ms) görünecek, farklı konumlara hizalanmış uyarılar
+    // 5 farklı konumda ve kendi köşesinden kayarak girip çıkan uyarılar (her biri 1.2 sn)
     const onUyarilar = [
       {
         text: "Telefonunun sesini açmayı unutma",
-        justifyContent: "flex-start", // Üste yasla
-        alignItems: "flex-start",     // Sola yasla
-        textAlign: "left"
+        justifyContent: "flex-start",
+        alignItems: "flex-start",
+        textAlign: "left",
+        enterX: "-70px",
+        enterY: "-55px",
+        exitX: "-70px",
+        exitY: "-55px",
+        loveEffect: false
       },
       {
         text: "Açtın dimi bak",
-        justifyContent: "flex-end",   // Alta yasla
-        alignItems: "flex-end",       // Sağa yasla
-        textAlign: "right"
+        justifyContent: "flex-end",
+        alignItems: "flex-end",
+        textAlign: "right",
+        enterX: "70px",
+        enterY: "55px",
+        exitX: "70px",
+        exitY: "55px",
+        loveEffect: false
       },
       {
-        text: "Şaka şaka bu sondu",
-        justifyContent: "flex-end",   // Alta yasla
-        alignItems: "flex-start",     // Sola yasla
-        textAlign: "left"
+        text: "Eminsin o zaman",
+        justifyContent: "flex-start",
+        alignItems: "flex-end",
+        textAlign: "right",
+        enterX: "70px",
+        enterY: "-55px",
+        exitX: "70px",
+        exitY: "-55px",
+        loveEffect: false
+      },
+      {
+        text: "Bak çok vakit kalmadı",
+        justifyContent: "flex-end",
+        alignItems: "flex-start",
+        textAlign: "left",
+        enterX: "-70px",
+        enterY: "55px",
+        exitX: "-70px",
+        exitY: "55px",
+        loveEffect: false
+      },
+      {
+        text: "Bende seni seviyorum merak etme",
+        justifyContent: "center",
+        alignItems: "center",
+        textAlign: "center",
+        enterX: "0px",
+        enterY: "35px",
+        exitX: "0px",
+        exitY: "-35px",
+        loveEffect: true
       }
     ];
 
@@ -329,16 +424,50 @@
     let isOpening = false;
     const requiredTaps = mesajlar.length;
 
+    function spawnLoveHeartsAndSparkles() {
+      const symbols = ["💖", "💕", "✨", "💗", "✨"];
+      const count = 14;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "floating-heart";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = "50%";
+        el.style.top = "50%";
+
+        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.35 - 0.175);
+        const dist = 65 + Math.random() * 85;
+        el.style.setProperty("--hx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--hy", `${Math.sin(angle) * dist}px`);
+        el.style.fontSize = `${16 + Math.floor(Math.random() * 10)}px`;
+
+        introWarning.appendChild(el);
+        setTimeout(() => el.remove(), 1200);
+      }
+    }
+
     function showSingleWarning(uyari, durationMs = 1200) {
       return new Promise((resolve) => {
         introWarning.style.justifyContent = uyari.justifyContent || "center";
         introWarning.style.alignItems = uyari.alignItems || "center";
         warningText.style.textAlign = uyari.textAlign || "center";
 
+        warningText.style.setProperty("--enter-x", uyari.enterX || "0px");
+        warningText.style.setProperty("--enter-y", uyari.enterY || "0px");
+        warningText.style.setProperty("--exit-x", uyari.exitX || "0px");
+        warningText.style.setProperty("--exit-y", uyari.exitY || "0px");
+
+        warningText.classList.remove("love-effect");
         warningText.style.animation = "none";
         void warningText.offsetWidth;
         warningText.textContent = uyari.text;
-        warningText.style.animation = `warningPop ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`;
+
+        if (uyari.loveEffect) {
+          warningText.classList.add("love-effect");
+          spawnLoveHeartsAndSparkles();
+        } else {
+          warningText.style.animation = `warningSlideCorner ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`;
+        }
 
         setTimeout(() => {
           resolve();
