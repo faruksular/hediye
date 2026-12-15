@@ -58,7 +58,6 @@
       display: inline-block;
     }
 
-    /* Tıklama sallanma animasyonu */
     @keyframes shakeAnim {
       0% { transform: rotate(0deg) scale(var(--scale, 1)); }
       25% { transform: rotate(-12deg) scale(calc(var(--scale, 1) + 0.08)); }
@@ -71,7 +70,6 @@
       animation: shakeAnim 0.4s ease;
     }
 
-    /* Paket açılış / patlama animasyonu */
     @keyframes burstOpen {
       0% {
         transform: scale(1.2);
@@ -124,7 +122,6 @@
       transform: scale(1.15);
     }
 
-    /* İlerleme çubuğu */
     .progress-wrap {
       width: 70%;
       height: 6px;
@@ -142,7 +139,6 @@
       transition: width 0.25s ease;
     }
 
-    /* Konfeti parçacıkları */
     .confetti {
       position: absolute;
       width: 10px;
@@ -182,6 +178,8 @@
     video {
       width: 100%;
       display: block;
+      pointer-events: none; /* Dokunmaları ve tarayıcı kontrollerinin açılmasını tamamen engeller */
+      user-select: none;
     }
 
     .wa-btn {
@@ -211,8 +209,8 @@
     </div>
 
     <div id="videoWrap" class="video-wrap">
-      <!-- loop kaldırıldı: video bir kez oynatıldıktan sonra durur -->
-      <video id="giftVideo" playsinline controls>
+      <!-- controls ve loop kaldırıldı: kontroller görünmez ve bir kez oynayıp durur -->
+      <video id="giftVideo" playsinline disablePictureInPicture>
         <source src="hediye.mp4" type="video/mp4" />
         Tarayıcınız video etiketini desteklemiyor.
       </video>
@@ -235,7 +233,6 @@
     // Kendi telefon numaranızı buraya yazın (Örn: 905321234567)
     const hedefNumara = "905XXXXXXXXX";
 
-    // Her tıklamada sırayla gösterilecek mesajlar (Toplam 7 tıklama)
     const mesajlar = [
       "Kutunun içinde ne var acaba?",
       "Biraz daha hızlı!",
@@ -248,7 +245,7 @@
 
     let tapCount = 0;
     let isOpening = false;
-    const requiredTaps = mesajlar.length; // 7 tıklama
+    const requiredTaps = mesajlar.length;
 
     function createConfetti() {
       const colors = ["#ff6b6b", "#ffd166", "#06d6a0", "#4cc9f0", "#f72585"];
@@ -279,7 +276,6 @@
       try {
         await video.play();
       } catch (err) {
-        // Tarayıcı sesli otomatik oynatmaya izin vermezse sessiz başlatır
         video.muted = true;
         await video.play();
       }
@@ -292,7 +288,6 @@
       giftBox.classList.add("opening");
       createConfetti();
 
-      // Açılış animasyonu (1.1 sn) bittiğinde videoyu başlat
       setTimeout(() => {
         playVideoOnce();
       }, 1150);
@@ -303,28 +298,23 @@
 
       tapCount += 1;
 
-      // Mesajı güncelle
       const currentMsg = mesajlar[Math.min(tapCount - 1, requiredTaps - 1)];
       giftHint.textContent = currentMsg;
 
-      // İlerleme çubuğunu ve kutu boyutunu güncelle
       const progress = Math.min((tapCount / requiredTaps) * 100, 100);
       progressBar.style.width = `${progress}%`;
       const currentScale = 1 + (tapCount * 0.04);
       giftEmoji.style.setProperty("--scale", currentScale);
 
-      // Sallanma animasyonunu tetikle
       giftBox.classList.remove("shake");
       void giftBox.offsetWidth;
       giftBox.classList.add("shake");
 
-      // 7. tıklamaya ulaşıldığında açılış animasyonunu başlat
       if (tapCount >= requiredTaps) {
         triggerOpenAnimation();
       }
     });
 
-    // Video bittiğinde durduğundan emin ol
     video.addEventListener("ended", () => {
       video.pause();
     });
