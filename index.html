@@ -43,12 +43,11 @@
     /* Hediye öncesi animasyonlu uyarı alanı */
     .intro-warning {
       width: 100%;
-      padding: 40px 24px;
+      padding: 28px 22px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 12px;
       min-height: 280px;
     }
 
@@ -57,27 +56,28 @@
         opacity: 0;
         transform: scale(0.65) rotate(-6deg);
       }
-      22% {
+      18% {
         opacity: 1;
         transform: scale(1.06) rotate(3deg);
       }
-      78% {
+      82% {
         opacity: 1;
         transform: scale(1) rotate(0deg);
       }
       100% {
         opacity: 0;
-        transform: scale(1.18) rotate(5deg);
+        transform: scale(1.16) rotate(5deg);
       }
     }
 
     .warning-text {
-      font-size: 22px;
+      max-width: 82%;
+      font-size: 21px;
       font-weight: 800;
       line-height: 1.35;
       color: #ffbe0b;
       text-shadow: 0 4px 18px rgba(255, 190, 11, 0.28);
-      animation: warningPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: warningPop 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .gift-box {
@@ -293,11 +293,26 @@
     // Kendi telefon numaranızı buraya yazın (Örn: 905321234567)
     const hedefNumara = "905XXXXXXXXX";
 
-    // Hediye paketinden önce her biri 0.5 sn görünecek uyarılar
+    // Hediye paketinden önce her biri 1.2 sn (1200 ms) görünecek, farklı konumlara hizalanmış uyarılar
     const onUyarilar = [
-      "Telefonunun sesini açmayı unutma",
-      "Açtın dimi bak",
-      "Şaka şaka bu sondu hadi hediyene geçelim"
+      {
+        text: "Telefonunun sesini açmayı unutma",
+        justifyContent: "flex-start", // Üste yasla
+        alignItems: "flex-start",     // Sola yasla
+        textAlign: "left"
+      },
+      {
+        text: "Açtın dimi bak",
+        justifyContent: "flex-end",   // Alta yasla
+        alignItems: "flex-end",       // Sağa yasla
+        textAlign: "right"
+      },
+      {
+        text: "Şaka şaka bu sondu",
+        justifyContent: "flex-end",   // Alta yasla
+        alignItems: "flex-start",     // Sola yasla
+        textAlign: "left"
+      }
     ];
 
     const mesajlar = [
@@ -314,11 +329,15 @@
     let isOpening = false;
     const requiredTaps = mesajlar.length;
 
-    function showSingleWarning(text, durationMs = 500) {
+    function showSingleWarning(uyari, durationMs = 1200) {
       return new Promise((resolve) => {
+        introWarning.style.justifyContent = uyari.justifyContent || "center";
+        introWarning.style.alignItems = uyari.alignItems || "center";
+        warningText.style.textAlign = uyari.textAlign || "center";
+
         warningText.style.animation = "none";
         void warningText.offsetWidth;
-        warningText.textContent = text;
+        warningText.textContent = uyari.text;
         warningText.style.animation = `warningPop ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`;
 
         setTimeout(() => {
@@ -329,7 +348,7 @@
 
     async function runIntroWarnings() {
       for (const uyari of onUyarilar) {
-        await showSingleWarning(uyari, 500);
+        await showSingleWarning(uyari, 1200);
       }
       introWarning.style.display = "none";
       giftBox.classList.add("active");
