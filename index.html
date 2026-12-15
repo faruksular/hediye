@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sana Özel Bir Hediye Var!</title>
+
+  <!-- WhatsApp Bağlantı Önizleme Etiketleri -->
+  <meta property="og:title" content="Sana Özel Bir Hediye Var!" />
+  <meta property="og:description" content="Hediyeni görmek ve dinlemek için dokun." />
+  <meta property="og:image" content="https://siteniz.com/onizleme-gorseli.jpg" />
+  <meta property="og:type" content="website" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0f0f13;
+      color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      text-align: center;
+    }
+    .video-container {
+      position: relative;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+      background: #000;
+    }
+    video {
+      width: 100%;
+      display: block;
+    }
+    .sound-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+    .sound-badge {
+      background: rgba(255, 255, 255, 0.95);
+      color: #111;
+      padding: 14px 24px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+    .wa-btn {
+      margin-top: 22px;
+      display: inline-block;
+      background: #25D366;
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      padding: 15px 28px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
+      transition: transform 0.15s ease;
+    }
+    .wa-btn:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="video-container">
+    <!-- Tarayıcı politikası gereği video sessiz başlar, dokunulduğunda ses açılır -->
+    <video id="giftVideo" autoplay muted loop playsinline>
+      <source src="hediye.mp4" type="video/mp4" />
+      Tarayıcınız video etiketini desteklemiyor.
+    </video>
+
+    <div class="sound-overlay" id="soundOverlay">
+      <div class="sound-badge">🔊 Sesi Aç</div>
+    </div>
+  </div>
+
+  <a id="sendUrlBtn" class="wa-btn" href="#" target="_blank" rel="noopener">
+    Bağlantıyı Bana Gönder
+  </a>
+
+  <script>
+    const video = document.getElementById("giftVideo");
+    const overlay = document.getElementById("soundOverlay");
+    const sendBtn = document.getElementById("sendUrlBtn");
+
+    // Kendi telefon numaranızı buraya yazın (Örn: 905321234567)
+    const hedefNumara = "905XXXXXXXXX";
+
+    // Sayfa açıldığında sesli otomatik oynatmayı dener; tarayıcı engellerse sessiz devam edip katmanı gösterir
+    window.addEventListener("DOMContentLoaded", async () => {
+      try {
+        video.muted = false;
+        await video.play();
+        overlay.style.display = "none";
+      } catch (err) {
+        video.muted = true;
+        video.play();
+        overlay.style.display = "flex";
+      }
+    });
+
+    // Ekrana dokunulduğunda sesi açar ve videoyu baştan başlatır
+    overlay.addEventListener("click", () => {
+      video.muted = false;
+      video.currentTime = 0;
+      video.play();
+      overlay.style.display = "none";
+    });
+
+    // Buton tıklandığında mevcut web sitesinin URL'sini WhatsApp üzerinden size gönderir
+    const mevcutUrl = window.location.href;
+    const mesaj = encodeURIComponent("Hediye videomu izledim! Bağlantı: " + mevcutUrl);
+    sendBtn.href = `https://wa.me/${hedefNumara}?text=${mesaj}`;
+  </script>
+
+</body>
+</html>
