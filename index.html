@@ -34,11 +34,56 @@
       box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
       background: #17171f;
       position: relative;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Hediye öncesi animasyonlu uyarı alanı */
+    .intro-warning {
+      width: 100%;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      min-height: 280px;
+    }
+
+    @keyframes warningPop {
+      0% {
+        opacity: 0;
+        transform: scale(0.65) rotate(-6deg);
+      }
+      22% {
+        opacity: 1;
+        transform: scale(1.06) rotate(3deg);
+      }
+      78% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.18) rotate(5deg);
+      }
+    }
+
+    .warning-text {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.35;
+      color: #ffbe0b;
+      text-shadow: 0 4px 18px rgba(255, 190, 11, 0.28);
+      animation: warningPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
     .gift-box {
+      display: none;
+      width: 100%;
       padding: 48px 24px;
-      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
@@ -49,6 +94,16 @@
       touch-action: manipulation;
       position: relative;
       min-height: 280px;
+      animation: boxAppear 0.35s ease;
+    }
+
+    @keyframes boxAppear {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .gift-box.active {
+      display: flex;
     }
 
     .gift-emoji {
@@ -178,7 +233,7 @@
     video {
       width: 100%;
       display: block;
-      pointer-events: none; /* Dokunmaları ve tarayıcı kontrollerinin açılmasını tamamen engeller */
+      pointer-events: none;
       user-select: none;
     }
 
@@ -199,6 +254,10 @@
 <body>
 
   <div class="stage">
+    <div id="introWarning" class="intro-warning" aria-live="polite">
+      <div id="warningText" class="warning-text"></div>
+    </div>
+
     <div id="giftBox" class="gift-box" role="button" aria-label="Hediye paketini açmak için dokun">
       <div id="giftEmoji" class="gift-emoji">🎁</div>
       <div class="gift-title">Sana Bir Hediye Paketi Var</div>
@@ -209,7 +268,6 @@
     </div>
 
     <div id="videoWrap" class="video-wrap">
-      <!-- controls ve loop kaldırıldı: kontroller görünmez ve bir kez oynayıp durur -->
       <video id="giftVideo" playsinline disablePictureInPicture>
         <source src="hediye.mp4" type="video/mp4" />
         Tarayıcınız video etiketini desteklemiyor.
@@ -222,6 +280,8 @@
   </a>
 
   <script>
+    const introWarning = document.getElementById("introWarning");
+    const warningText = document.getElementById("warningText");
     const giftBox = document.getElementById("giftBox");
     const giftEmoji = document.getElementById("giftEmoji");
     const giftHint = document.getElementById("giftHint");
@@ -232,6 +292,13 @@
 
     // Kendi telefon numaranızı buraya yazın (Örn: 905321234567)
     const hedefNumara = "905XXXXXXXXX";
+
+    // Hediye paketinden önce her biri 0.5 sn görünecek uyarılar
+    const onUyarilar = [
+      "Telefonunun sesini açmayı unutma",
+      "Açtın dimi bak",
+      "Şaka şaka bu sondu hadi hediyene geçelim"
+    ];
 
     const mesajlar = [
       "Kutunun içinde ne var acaba?",
@@ -246,6 +313,27 @@
     let tapCount = 0;
     let isOpening = false;
     const requiredTaps = mesajlar.length;
+
+    function showSingleWarning(text, durationMs = 500) {
+      return new Promise((resolve) => {
+        warningText.style.animation = "none";
+        void warningText.offsetWidth;
+        warningText.textContent = text;
+        warningText.style.animation = `warningPop ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`;
+
+        setTimeout(() => {
+          resolve();
+        }, durationMs);
+      });
+    }
+
+    async function runIntroWarnings() {
+      for (const uyari of onUyarilar) {
+        await showSingleWarning(uyari, 500);
+      }
+      introWarning.style.display = "none";
+      giftBox.classList.add("active");
+    }
 
     function createConfetti() {
       const colors = ["#ff6b6b", "#ffd166", "#06d6a0", "#4cc9f0", "#f72585"];
@@ -266,6 +354,7 @@
     }
 
     async function playVideoOnce() {
+      giftBox.classList.remove("active");
       giftBox.style.display = "none";
       videoWrap.classList.add("active");
 
@@ -322,6 +411,8 @@
     const mevcutUrl = window.location.href;
     const mesaj = encodeURIComponent("Hediye videomu izledim! Bağlantı: " + mevcutUrl);
     sendBtn.href = `https://wa.me/${hedefNumara}?text=${mesaj}`;
+
+    runIntroWarnings();
   </script>
 
 </body>
