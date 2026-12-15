@@ -42,7 +42,6 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
       min-height: 300px;
       cursor: pointer;
       user-select: none;
@@ -55,29 +54,12 @@
       display: none;
     }
 
-    .sound-icon {
-      font-size: 72px;
-      line-height: 1;
-    }
-
     .sound-title {
       font-size: 20px;
       font-weight: 700;
-      line-height: 1.4;
+      line-height: 1.45;
       color: #ffd166;
       max-width: 300px;
-    }
-
-    .sound-btn {
-      background: #ffd166;
-      color: #14141a;
-      border: none;
-      font-weight: 700;
-      font-size: 15px;
-      padding: 12px 24px;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(255, 209, 102, 0.28);
     }
 
     .gift-box {
@@ -254,9 +236,7 @@
 
   <div class="stage">
     <div id="soundScreen" class="sound-screen" role="button" aria-label="Telefonun sesini açmayı unutma">
-      <div class="sound-icon">🔊</div>
       <div class="sound-title">Telefonun sesini açmayı unutma!</div>
-      <button type="button" id="soundContinueBtn" class="sound-btn">Devam Et</button>
     </div>
 
     <div id="giftBox" class="gift-box" role="button" aria-label="Hediye paketini açmak için dokun">
@@ -282,7 +262,6 @@
 
   <script>
     const soundScreen = document.getElementById("soundScreen");
-    const soundContinueBtn = document.getElementById("soundContinueBtn");
     const giftBox = document.getElementById("giftBox");
     const giftEmoji = document.getElementById("giftEmoji");
     const giftHint = document.getElementById("giftHint");
@@ -310,10 +289,6 @@
     }
 
     soundScreen.addEventListener("click", showGiftBox);
-    soundContinueBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      showGiftBox();
-    });
 
     function createConfetti() {
       const colors = ["#ff6b6b", "#ffd166", "#06d6a0", "#4cc9f0", "#f72585"];
