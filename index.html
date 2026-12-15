@@ -5,9 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Sana Özel Bir Hediye Var!</title>
 
-  <!-- WhatsApp Bağlantı Önizleme Etiketleri -->
   <meta property="og:title" content="Sana Özel Bir Hediye Var!" />
-  <meta property="og:description" content="Hediyeni görmek ve dinlemek için dokun." />
+  <meta property="og:description" content="Hediye paketini açmak için sayfaya gir." />
   <meta property="og:image" content="https://siteniz.com/onizleme-gorseli.jpg" />
   <meta property="og:type" content="website" />
 
@@ -25,38 +24,65 @@
       padding: 20px;
       text-align: center;
     }
-    .video-container {
-      position: relative;
+
+    .stage {
       width: 100%;
       max-width: 420px;
-      border-radius: 18px;
+      border-radius: 20px;
       overflow: hidden;
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+      background: #17171f;
+      position: relative;
+    }
+
+    .gift-box {
+      padding: 48px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    .gift-emoji {
+      font-size: 92px;
+      line-height: 1;
+      transition: transform 0.2s ease;
+    }
+
+    .gift-box.shake .gift-emoji {
+      transform: scale(1.12) rotate(-6deg);
+    }
+
+    .gift-title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .gift-hint {
+      font-size: 14px;
+      color: #c8c8d8;
+    }
+
+    .video-wrap {
+      display: none;
+      width: 100%;
       background: #000;
     }
+
+    .video-wrap.active {
+      display: block;
+    }
+
     video {
       width: 100%;
       display: block;
     }
-    .sound-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: opacity 0.3s ease;
-    }
-    .sound-badge {
-      background: rgba(255, 255, 255, 0.95);
-      color: #111;
-      padding: 14px 24px;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 16px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
-    }
+
     .wa-btn {
       margin-top: 22px;
       display: inline-block;
@@ -68,24 +94,23 @@
       padding: 15px 28px;
       border-radius: 12px;
       box-shadow: 0 6px 20px rgba(37, 211, 102, 0.35);
-      transition: transform 0.15s ease;
-    }
-    .wa-btn:active {
-      transform: scale(0.97);
     }
   </style>
 </head>
 <body>
 
-  <div class="video-container">
-    <!-- Tarayıcı politikası gereği video sessiz başlar, dokunulduğunda ses açılır -->
-    <video id="giftVideo" autoplay muted loop playsinline>
-      <source src="hediye.mp4" type="video/mp4" />
-      Tarayıcınız video etiketini desteklemiyor.
-    </video>
+  <div class="stage">
+    <div id="giftBox" class="gift-box" role="button" aria-label="Hediye paketini açmak için 2 kez basın">
+      <div class="gift-emoji">🎁</div>
+      <div class="gift-title">Sana Bir Hediye Paketi Var</div>
+      <div id="giftHint" class="gift-hint">Paketi açmak için 2 kez bas</div>
+    </div>
 
-    <div class="sound-overlay" id="soundOverlay">
-      <div class="sound-badge">🔊 Sesi Aç</div>
+    <div id="videoWrap" class="video-wrap">
+      <video id="giftVideo" loop playsinline controls>
+        <source src="hediye.mp4" type="video/mp4" />
+        Tarayıcınız video etiketini desteklemiyor.
+      </video>
     </div>
   </div>
 
@@ -94,35 +119,56 @@
   </a>
 
   <script>
+    const giftBox = document.getElementById("giftBox");
+    const giftHint = document.getElementById("giftHint");
+    const videoWrap = document.getElementById("videoWrap");
     const video = document.getElementById("giftVideo");
-    const overlay = document.getElementById("soundOverlay");
     const sendBtn = document.getElementById("sendUrlBtn");
 
     // Kendi telefon numaranızı buraya yazın (Örn: 905321234567)
     const hedefNumara = "905XXXXXXXXX";
 
-    // Sayfa açıldığında sesli otomatik oynatmayı dener; tarayıcı engellerse sessiz devam edip katmanı gösterir
-    window.addEventListener("DOMContentLoaded", async () => {
+    let tapCount = 0;
+    let tapTimer = null;
+
+    async function openGiftAndPlay() {
+      giftBox.style.display = "none";
+      videoWrap.classList.add("active");
+
+      video.muted = false;
+      video.volume = 1.0;
+      video.currentTime = 0;
+
       try {
-        video.muted = false;
         await video.play();
-        overlay.style.display = "none";
       } catch (err) {
+        // Nadir durumlarda tarayıcı sesli başlatmayı engellerse kontroller açık şekilde oynatmayı dener
         video.muted = true;
-        video.play();
-        overlay.style.display = "flex";
+        await video.play();
+      }
+    }
+
+    giftBox.addEventListener("click", () => {
+      tapCount += 1;
+
+      giftBox.classList.remove("shake");
+      void giftBox.offsetWidth;
+      giftBox.classList.add("shake");
+
+      clearTimeout(tapTimer);
+
+      if (tapCount >= 2) {
+        tapCount = 0;
+        openGiftAndPlay();
+      } else {
+        giftHint.textContent = "Paketi açmak için 1 kez daha bas";
+        tapTimer = setTimeout(() => {
+          tapCount = 0;
+          giftHint.textContent = "Paketi açmak için 2 kez bas";
+        }, 700);
       }
     });
 
-    // Ekrana dokunulduğunda sesi açar ve videoyu baştan başlatır
-    overlay.addEventListener("click", () => {
-      video.muted = false;
-      video.currentTime = 0;
-      video.play();
-      overlay.style.display = "none";
-    });
-
-    // Buton tıklandığında mevcut web sitesinin URL'sini WhatsApp üzerinden size gönderir
     const mevcutUrl = window.location.href;
     const mesaj = encodeURIComponent("Hediye videomu izledim! Bağlantı: " + mevcutUrl);
     sendBtn.href = `https://wa.me/${hedefNumara}?text=${mesaj}`;
