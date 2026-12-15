@@ -34,134 +34,33 @@
       box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
       background: #17171f;
       position: relative;
-      min-height: 280px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    /* Hediye öncesi animasyonlu uyarı alanı */
-    .intro-warning {
-      width: 100%;
-      padding: 28px 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: 280px;
-      position: relative;
-    }
-
-    @keyframes warningSlideCorner {
-      0% {
-        opacity: 0;
-        transform: translate(var(--enter-x, 0px), var(--enter-y, 0px)) scale(0.88) rotate(-4deg);
-      }
-      18% {
-        opacity: 1;
-        transform: translate(0px, 0px) scale(1.04) rotate(1deg);
-      }
-      82% {
-        opacity: 1;
-        transform: translate(0px, 0px) scale(1) rotate(0deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--exit-x, 0px), var(--exit-y, 0px)) scale(0.9) rotate(4deg);
-      }
-    }
-
-    @keyframes loveSparklePulse {
-      0% {
-        opacity: 0;
-        transform: translate(var(--enter-x, 0px), var(--enter-y, 0px)) scale(0.85);
-        filter: drop-shadow(0 0 0 rgba(255, 77, 141, 0));
-      }
-      22% {
-        opacity: 1;
-        transform: translate(0px, 0px) scale(1.08);
-        filter: drop-shadow(0 0 14px rgba(255, 77, 141, 0.85));
-      }
-      55% {
-        transform: translate(0px, 0px) scale(1.13);
-        filter: drop-shadow(0 0 24px rgba(255, 214, 102, 0.95));
-      }
-      82% {
-        opacity: 1;
-        transform: translate(0px, 0px) scale(1.04);
-        filter: drop-shadow(0 0 16px rgba(255, 77, 141, 0.75));
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--exit-x, 0px), var(--exit-y, 0px)) scale(0.92);
-        filter: drop-shadow(0 0 0 rgba(255, 77, 141, 0));
-      }
-    }
-
-    .warning-text {
-      max-width: 82%;
-      font-size: 21px;
-      font-weight: 800;
-      line-height: 1.35;
-      color: #ffbe0b;
-      text-shadow: 0 4px 18px rgba(255, 190, 11, 0.28);
-      animation: warningSlideCorner 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      z-index: 2;
-    }
-
-    .warning-text.love-effect {
-      color: #ff6b9d;
-      text-shadow: 0 0 16px rgba(255, 107, 157, 0.7), 0 0 32px rgba(255, 214, 102, 0.45);
-      animation: loveSparklePulse 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    .floating-heart {
-      position: absolute;
-      font-size: 20px;
-      pointer-events: none;
-      z-index: 1;
-      animation: heartFloatOut 1.15s ease-out forwards;
-    }
-
-    @keyframes heartFloatOut {
-      0% {
-        opacity: 0;
-        transform: translate(0, 0) scale(0.4) rotate(0deg);
-      }
-      25% {
-        opacity: 1;
-        transform: translate(calc(var(--hx) * 0.35), calc(var(--hy) * 0.35)) scale(1.15) rotate(12deg);
-      }
-      100% {
-        opacity: 0;
-        transform: translate(var(--hx), var(--hy)) scale(0.75) rotate(28deg);
-      }
     }
 
     .gift-box {
-      display: none;
-      width: 100%;
-      padding: 48px 24px;
+      padding: 44px 24px;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      gap: 14px;
       cursor: pointer;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
       position: relative;
-      min-height: 280px;
-      animation: boxAppear 0.35s ease;
+      min-height: 300px;
     }
 
-    @keyframes boxAppear {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .gift-box.active {
-      display: flex;
+    .sound-warning {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffd166;
+      background: rgba(255, 209, 102, 0.12);
+      border: 1px solid rgba(255, 209, 102, 0.28);
+      padding: 7px 14px;
+      border-radius: 999px;
+      line-height: 1.4;
+      transition: opacity 0.3s ease;
     }
 
     .gift-emoji {
@@ -209,6 +108,7 @@
       animation: burstOpen 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    .gift-box.opening .sound-warning,
     .gift-box.opening .gift-title,
     .gift-box.opening .progress-wrap {
       opacity: 0;
@@ -312,14 +212,11 @@
 <body>
 
   <div class="stage">
-    <div id="introWarning" class="intro-warning" aria-live="polite">
-      <div id="warningText" class="warning-text"></div>
-    </div>
-
     <div id="giftBox" class="gift-box" role="button" aria-label="Hediye paketini açmak için dokun">
+      <div class="sound-warning">🔊 Hediyeyi açmadan önce telefonunun sesini açmayı unutma!</div>
       <div id="giftEmoji" class="gift-emoji">🎁</div>
       <div class="gift-title">Sana Bir Hediye Paketi Var</div>
-      <div id="giftHint" class="gift-hint">Paketi açmak için dokun</div>
+      <div id="giftHint" class="gift-hint">Paketi açmak için 3 kez dokun</div>
       <div class="progress-wrap">
         <div id="progressBar" class="progress-bar"></div>
       </div>
@@ -338,8 +235,6 @@
   </a>
 
   <script>
-    const introWarning = document.getElementById("introWarning");
-    const warningText = document.getElementById("warningText");
     const giftBox = document.getElementById("giftBox");
     const giftEmoji = document.getElementById("giftEmoji");
     const giftHint = document.getElementById("giftHint");
@@ -351,137 +246,15 @@
     // Kendi telefon numaranızı buraya yazın (Örn: 905321234567)
     const hedefNumara = "905XXXXXXXXX";
 
-    // 5 farklı konumda ve kendi köşesinden kayarak girip çıkan uyarılar (her biri 1.2 sn)
-    const onUyarilar = [
-      {
-        text: "Telefonunun sesini açmayı unutma",
-        justifyContent: "flex-start",
-        alignItems: "flex-start",
-        textAlign: "left",
-        enterX: "-70px",
-        enterY: "-55px",
-        exitX: "-70px",
-        exitY: "-55px",
-        loveEffect: false
-      },
-      {
-        text: "Açtın dimi bak",
-        justifyContent: "flex-end",
-        alignItems: "flex-end",
-        textAlign: "right",
-        enterX: "70px",
-        enterY: "55px",
-        exitX: "70px",
-        exitY: "55px",
-        loveEffect: false
-      },
-      {
-        text: "Eminsin o zaman",
-        justifyContent: "flex-start",
-        alignItems: "flex-end",
-        textAlign: "right",
-        enterX: "70px",
-        enterY: "-55px",
-        exitX: "70px",
-        exitY: "-55px",
-        loveEffect: false
-      },
-      {
-        text: "Bak çok vakit kalmadı",
-        justifyContent: "flex-end",
-        alignItems: "flex-start",
-        textAlign: "left",
-        enterX: "-70px",
-        enterY: "55px",
-        exitX: "-70px",
-        exitY: "55px",
-        loveEffect: false
-      },
-      {
-        text: "Tamama tamam bitti bende seni seviyorum",
-        justifyContent: "center",
-        alignItems: "center",
-        textAlign: "center",
-        enterX: "0px",
-        enterY: "35px",
-        exitX: "0px",
-        exitY: "-35px",
-        loveEffect: true
-      }
-    ];
-
     const mesajlar = [
-      "Kutunun içinde ne var acaba",
-      "Biraz yavaş oldu sanki",
-      "Bence oluyo",
-      "Yaklaştın gibi",
-      "Ha gayret",
-      "Bi kere daha",
-      "🎉"
+      "Kutunun içinde ne var acaba? (2 dokunuş kaldı)",
+      "Çok yaklaştın! (1 dokunuş kaldı)",
+      "Tebrikler! 🎉"
     ];
 
     let tapCount = 0;
     let isOpening = false;
     const requiredTaps = mesajlar.length;
-
-    function spawnLoveHeartsAndSparkles() {
-      const symbols = ["💖", "💕", "✨", "💗", "✨"];
-      const count = 14;
-
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement("span");
-        el.className = "floating-heart";
-        el.textContent = symbols[i % symbols.length];
-        el.style.left = "50%";
-        el.style.top = "50%";
-
-        const angle = (Math.PI * 2 * i) / count + (Math.random() * 0.35 - 0.175);
-        const dist = 65 + Math.random() * 85;
-        el.style.setProperty("--hx", `${Math.cos(angle) * dist}px`);
-        el.style.setProperty("--hy", `${Math.sin(angle) * dist}px`);
-        el.style.fontSize = `${16 + Math.floor(Math.random() * 10)}px`;
-
-        introWarning.appendChild(el);
-        setTimeout(() => el.remove(), 1200);
-      }
-    }
-
-    function showSingleWarning(uyari, durationMs = 1200) {
-      return new Promise((resolve) => {
-        introWarning.style.justifyContent = uyari.justifyContent || "center";
-        introWarning.style.alignItems = uyari.alignItems || "center";
-        warningText.style.textAlign = uyari.textAlign || "center";
-
-        warningText.style.setProperty("--enter-x", uyari.enterX || "0px");
-        warningText.style.setProperty("--enter-y", uyari.enterY || "0px");
-        warningText.style.setProperty("--exit-x", uyari.exitX || "0px");
-        warningText.style.setProperty("--exit-y", uyari.exitY || "0px");
-
-        warningText.classList.remove("love-effect");
-        warningText.style.animation = "none";
-        void warningText.offsetWidth;
-        warningText.textContent = uyari.text;
-
-        if (uyari.loveEffect) {
-          warningText.classList.add("love-effect");
-          spawnLoveHeartsAndSparkles();
-        } else {
-          warningText.style.animation = `warningSlideCorner ${durationMs}ms cubic-bezier(0.22, 1, 0.36, 1) forwards`;
-        }
-
-        setTimeout(() => {
-          resolve();
-        }, durationMs);
-      });
-    }
-
-    async function runIntroWarnings() {
-      for (const uyari of onUyarilar) {
-        await showSingleWarning(uyari, 1200);
-      }
-      introWarning.style.display = "none";
-      giftBox.classList.add("active");
-    }
 
     function createConfetti() {
       const colors = ["#ff6b6b", "#ffd166", "#06d6a0", "#4cc9f0", "#f72585"];
@@ -502,7 +275,6 @@
     }
 
     async function playVideoOnce() {
-      giftBox.classList.remove("active");
       giftBox.style.display = "none";
       videoWrap.classList.add("active");
 
@@ -540,7 +312,7 @@
 
       const progress = Math.min((tapCount / requiredTaps) * 100, 100);
       progressBar.style.width = `${progress}%`;
-      const currentScale = 1 + (tapCount * 0.04);
+      const currentScale = 1 + (tapCount * 0.08);
       giftEmoji.style.setProperty("--scale", currentScale);
 
       giftBox.classList.remove("shake");
@@ -559,8 +331,6 @@
     const mevcutUrl = window.location.href;
     const mesaj = encodeURIComponent("Hediye videomu izledim! Bağlantı: " + mevcutUrl);
     sendBtn.href = `https://wa.me/${hedefNumara}?text=${mesaj}`;
-
-    runIntroWarnings();
   </script>
 
 </body>
